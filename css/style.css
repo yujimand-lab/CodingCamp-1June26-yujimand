@@ -1,0 +1,853 @@
+/* ============================================================
+   css/style.css — To Do List Life Dashboard
+   Zero-dependency, works via file:// protocol
+   ============================================================ */
+
+/* ────────────────────────────────────────────────────────────
+   1. THEME TOKENS — light mode (default)
+   ──────────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  --color-bg:            #f0f4f8;
+  --color-surface:       #ffffff;
+  --color-surface-alt:   #eef2f7;
+  --color-border:        #d1d9e0;
+  --color-text:          #1a202c;
+  --color-text-muted:    #4a5568;
+  --color-primary:       #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-danger:        #dc2626;
+  --color-danger-hover:  #b91c1c;
+  --color-success:       #16a34a;
+  --color-warning-bg:    #fef9c3;
+  --color-warning-text:  #713f12;
+  --color-warning-border:#facc15;
+  --color-completed:     #9ca3af;
+  --color-focus-ring:    #2563eb;
+  --color-timer-text:    #1d4ed8;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.10);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+
+  /* Theme toggle active indicator */
+  --toggle-bg:           #e2e8f0;
+  --toggle-bg-hover:     #cbd5e1;
+  --toggle-border:       #94a3b8;
+  --toggle-active-bg:    #dbeafe;
+  --toggle-active-border:#2563eb;
+}
+
+/* ────────────────────────────────────────────────────────────
+   2. THEME TOKENS — dark mode
+   ──────────────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --color-bg:            #0f172a;
+  --color-surface:       #1e293b;
+  --color-surface-alt:   #273549;
+  --color-border:        #334155;
+  --color-text:          #f1f5f9;
+  --color-text-muted:    #94a3b8;
+  --color-primary:       #3b82f6;
+  --color-primary-hover: #60a5fa;
+  --color-danger:        #f87171;
+  --color-danger-hover:  #fca5a5;
+  --color-success:       #4ade80;
+  --color-warning-bg:    #422006;
+  --color-warning-text:  #fde68a;
+  --color-warning-border:#d97706;
+  --color-completed:     #475569;
+  --color-focus-ring:    #60a5fa;
+  --color-timer-text:    #93c5fd;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.40);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.50);
+
+  /* Theme toggle active indicator */
+  --toggle-bg:           #273549;
+  --toggle-bg-hover:     #334155;
+  --toggle-border:       #475569;
+  --toggle-active-bg:    #1e3a5f;
+  --toggle-active-border:#3b82f6;
+}
+
+/* ────────────────────────────────────────────────────────────
+   3. SPACING & TYPOGRAPHY TOKENS
+   ──────────────────────────────────────────────────────────── */
+:root {
+  --space-xs:  0.25rem;   /*  4px */
+  --space-sm:  0.5rem;    /*  8px */
+  --space-md:  1rem;      /* 16px */
+  --space-lg:  1.5rem;    /* 24px */
+  --space-xl:  2rem;      /* 32px */
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --font-base: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Courier New", Courier, monospace;
+
+  --transition-fast: 80ms ease;
+  --transition-base: 150ms ease;
+  --transition-theme: 200ms ease;
+}
+
+/* ────────────────────────────────────────────────────────────
+   4. RESET & BASE
+   ──────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  /* Ensure theme is applied before paint */
+  background-color: var(--color-bg);
+}
+
+body {
+  font-family: var(--font-base);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+  line-height: 1.5;
+  transition:
+    background-color var(--transition-theme),
+    color var(--transition-theme);
+}
+
+/* ────────────────────────────────────────────────────────────
+   5. ACCESSIBILITY UTILITIES
+   ──────────────────────────────────────────────────────────── */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ────────────────────────────────────────────────────────────
+   6. LOCAL STORAGE WARNING BANNER (non-dismissible)
+   ──────────────────────────────────────────────────────────── */
+.ls-warning-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-bottom: 2px solid var(--color-warning-border);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  /* Sticky so it remains visible while scrolling */
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.ls-warning-banner[hidden] {
+  display: none;
+}
+
+/* ────────────────────────────────────────────────────────────
+   7. SITE HEADER
+   ──────────────────────────────────────────────────────────── */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg);
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  transition:
+    background-color var(--transition-theme),
+    border-color var(--transition-theme);
+}
+
+.site-title {
+  font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.01em;
+}
+
+/* ────────────────────────────────────────────────────────────
+   8. THEME TOGGLE — visually reflects active theme via
+      [data-theme] attribute selectors (Req 5.1)
+   ──────────────────────────────────────────────────────────── */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  background-color: var(--toggle-bg);
+  border: 2px solid var(--toggle-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-family: var(--font-base);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.theme-toggle:hover {
+  background-color: var(--toggle-bg-hover);
+}
+
+/* Active-theme indicator ring — light mode is active */
+[data-theme="light"] .theme-toggle {
+  background-color: var(--toggle-active-bg);
+  border-color: var(--toggle-active-border);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+[data-theme="light"] .theme-toggle:hover {
+  background-color: #c7d7f5;
+}
+
+/* Active-theme indicator ring — dark mode is active */
+[data-theme="dark"] .theme-toggle {
+  background-color: var(--toggle-active-bg);
+  border-color: var(--toggle-active-border);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.20);
+}
+
+[data-theme="dark"] .theme-toggle:hover {
+  background-color: #1e3d6b;
+}
+
+/* Icon — show appropriate symbol based on current theme */
+.theme-toggle__icon {
+  font-style: normal;
+  font-size: 1rem;
+  line-height: 1;
+  /* Hide original span content; icon is set via aria-hidden */
+}
+
+/* In light mode show moon (to indicate switching to dark) */
+[data-theme="light"] .theme-toggle .theme-toggle__icon::before {
+  content: "🌙";
+}
+
+/* In dark mode show sun (to indicate switching to light) */
+[data-theme="dark"] .theme-toggle .theme-toggle__icon::before {
+  content: "☀️";
+}
+
+/* Override the inline emoji from HTML with CSS-driven icon */
+.theme-toggle .theme-toggle__icon {
+  font-size: 0;  /* hide the text node emoji */
+}
+
+.theme-toggle .theme-toggle__icon::before {
+  font-size: 1rem;
+  display: inline-block;
+}
+
+.theme-toggle__label {
+  font-size: 0.875rem;
+}
+
+/* On very small screens, hide the text label */
+@media (max-width: 380px) {
+  .theme-toggle__label {
+    display: none;
+  }
+}
+
+/* ────────────────────────────────────────────────────────────
+   9. DASHBOARD GRID LAYOUT (Req 6.6: 320px – 2560px)
+   ──────────────────────────────────────────────────────────── */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "greeting"
+    "timer"
+    "tasks"
+    "links";
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-md);
+  max-width: 1600px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ── Tablet: 2 columns ── */
+@media (min-width: 640px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "greeting timer"
+      "tasks    tasks"
+      "links    links";
+    padding: var(--space-lg);
+  }
+}
+
+/* ── Desktop: 3-column layout ── */
+@media (min-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr 2fr;
+    grid-template-areas:
+      "greeting timer  tasks"
+      "links    links  tasks";
+    gap: var(--space-xl);
+  }
+}
+
+/* ── Wide: 4-column layout ── */
+@media (min-width: 1280px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr 2fr 2fr;
+    grid-template-areas:
+      "greeting timer tasks links";
+    align-items: start;
+  }
+
+  .panel--tasks,
+  .panel--links {
+    /* Tall panels scroll internally on wide viewports */
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+}
+
+/* ── Ultra-wide: cap at max-width, center nicely ── */
+@media (min-width: 1600px) {
+  .dashboard-grid {
+    max-width: 1800px;
+    padding: var(--space-xl) var(--space-xl);
+  }
+}
+
+/* Grid area assignments */
+.panel--greeting { grid-area: greeting; }
+.panel--timer    { grid-area: timer; }
+.panel--tasks    { grid-area: tasks; }
+.panel--links    { grid-area: links; }
+
+/* ────────────────────────────────────────────────────────────
+   10. PANEL (shared card styles)
+   ──────────────────────────────────────────────────────────── */
+.panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  transition:
+    background-color var(--transition-theme),
+    border-color var(--transition-theme),
+    box-shadow var(--transition-theme);
+  /* Prevent content from being clipped */
+  overflow: visible;
+  min-width: 0;
+}
+
+.panel:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.panel__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-sm);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+/* ────────────────────────────────────────────────────────────
+   11. FORM INPUTS
+   ──────────────────────────────────────────────────────────── */
+.input {
+  flex: 1;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-family: var(--font-base);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  min-width: 0; /* prevent overflow in flex containers */
+  width: 100%;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input:focus-visible {
+  border-color: var(--color-focus-ring);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  background-color: var(--color-surface);
+}
+
+[data-theme="dark"] .input:focus-visible {
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.20);
+}
+
+/* ────────────────────────────────────────────────────────────
+   12. BUTTONS
+   ──────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-family: var(--font-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    opacity var(--transition-fast),
+    box-shadow var(--transition-fast);
+  white-space: nowrap;
+  user-select: none;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn--primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.30);
+}
+
+.btn--secondary {
+  background-color: var(--color-surface-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background-color: var(--color-border);
+}
+
+.btn--danger {
+  background-color: transparent;
+  color: var(--color-danger);
+  border: 1px solid transparent;
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.8rem;
+}
+
+.btn--danger:hover:not(:disabled) {
+  background-color: rgba(220, 38, 38, 0.08);
+  border-color: var(--color-danger);
+}
+
+[data-theme="dark"] .btn--danger:hover:not(:disabled) {
+  background-color: rgba(248, 113, 113, 0.10);
+}
+
+/* Small button variant for task/link controls */
+.btn--sm {
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 0.8rem;
+  border-radius: var(--radius-sm);
+}
+
+/* ────────────────────────────────────────────────────────────
+   13. INLINE VALIDATION ERROR (Req 3.3, 3.8, 4.3, 4.4, 4.11)
+   ──────────────────────────────────────────────────────────── */
+.inline-error {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-danger);
+  margin-top: var(--space-xs);
+  line-height: 1.4;
+  /* Smooth in/out */
+  animation: errorFadeIn 120ms ease forwards;
+}
+
+@keyframes errorFadeIn {
+  from { opacity: 0; transform: translateY(-2px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.inline-error[hidden] {
+  display: none;
+}
+
+/* ────────────────────────────────────────────────────────────
+   14. GREETING PANEL
+   ──────────────────────────────────────────────────────────── */
+.greeting-name-row {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.greeting-display {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding-top: var(--space-xs);
+}
+
+.greeting-text {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-text);
+  min-height: 1.4em;
+}
+
+.date-display {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  letter-spacing: 0.01em;
+}
+
+.time-display {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--color-text);
+  letter-spacing: 0.05em;
+}
+
+/* ────────────────────────────────────────────────────────────
+   15. FOCUS TIMER
+   ──────────────────────────────────────────────────────────── */
+.timer-display {
+  text-align: center;
+  font-size: clamp(2.2rem, 6vw, 3.5rem);
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--color-timer-text);
+  letter-spacing: 0.05em;
+  padding: var(--space-md) 0;
+  /* Subtle background highlight */
+  background-color: var(--color-surface-alt);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+
+.timer-controls {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ────────────────────────────────────────────────────────────
+   16. TASK MANAGER (Req 3.x)
+   ──────────────────────────────────────────────────────────── */
+.task-add-row {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: flex-start;
+}
+
+.sort-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.sort-label {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sort-select {
+  flex: 1;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-alt);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-family: var(--font-base);
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+  min-width: 0;
+}
+
+.sort-select:focus-visible {
+  border-color: var(--color-focus-ring);
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+/* Task list container */
+.task-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  /* Allow the list to be the scrollable area when panel has max-height */
+  overflow-y: auto;
+  flex: 1;
+  min-height: 3rem;
+}
+
+/* Individual task item */
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.task-item:hover {
+  border-color: var(--color-primary);
+}
+
+/* ── Completed task: distinct strikethrough style (Req 3.5) ── */
+.task-item--completed {
+  opacity: 0.75;
+}
+
+.task-item--completed .task-item__title {
+  text-decoration: line-through;
+  text-decoration-color: var(--color-completed);
+  text-decoration-thickness: 2px;
+  color: var(--color-completed);
+}
+
+.task-item__title {
+  flex: 1;
+  font-size: 0.9rem;
+  word-break: break-word;
+  padding-top: 2px; /* optical alignment with checkbox */
+  line-height: 1.4;
+}
+
+.task-item__controls {
+  display: flex;
+  gap: var(--space-xs);
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* Completion toggle checkbox area */
+.task-item__toggle {
+  flex-shrink: 0;
+  margin-top: 3px; /* optical alignment */
+  cursor: pointer;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--color-primary);
+}
+
+/* Empty state message */
+.task-empty-state {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: var(--space-lg) var(--space-md);
+  font-style: italic;
+}
+
+/* ── Inline edit state ── */
+.task-item__edit-container {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: flex-start;
+}
+
+.task-item__edit-input {
+  flex: 1;
+  font-size: 0.9rem;
+  padding: var(--space-xs) var(--space-sm);
+  min-width: 0;
+  min-width: 8rem;
+}
+
+.task-item__edit-error {
+  flex-basis: 100%;
+  font-size: 0.8rem;
+  color: var(--color-danger);
+  margin-top: var(--space-xs);
+}
+
+/* Hide static view while editing */
+.task-item--editing .task-item__title,
+.task-item--editing .task-item__controls {
+  display: none !important;
+}
+
+/* ────────────────────────────────────────────────────────────
+   17. QUICK LINKS MANAGER (Req 4.x)
+   ──────────────────────────────────────────────────────────── */
+.link-add-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Stack label + url inputs, with add button below */
+.link-add-form .btn--primary {
+  align-self: flex-start;
+}
+
+/* Links list container */
+.links-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  overflow-y: auto;
+  flex: 1;
+  min-height: 3rem;
+}
+
+/* Individual link item */
+.link-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.link-item:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface);
+}
+
+.link-item__anchor {
+  flex: 1;
+  color: var(--color-primary);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--transition-fast);
+}
+
+.link-item__anchor:hover,
+.link-item__anchor:focus-visible {
+  text-decoration: underline;
+  color: var(--color-primary-hover);
+}
+
+/* Empty state message */
+.links-empty-state {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: var(--space-lg) var(--space-md);
+  font-style: italic;
+}
+
+/* ────────────────────────────────────────────────────────────
+   18. SCROLLBAR STYLING (subtle, theme-aware)
+   ──────────────────────────────────────────────────────────── */
+.task-list,
+.links-list,
+.panel--tasks,
+.panel--links {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.task-list::-webkit-scrollbar,
+.links-list::-webkit-scrollbar,
+.panel--tasks::-webkit-scrollbar,
+.panel--links::-webkit-scrollbar {
+  width: 4px;
+}
+
+.task-list::-webkit-scrollbar-track,
+.links-list::-webkit-scrollbar-track,
+.panel--tasks::-webkit-scrollbar-track,
+.panel--links::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.task-list::-webkit-scrollbar-thumb,
+.links-list::-webkit-scrollbar-thumb,
+.panel--tasks::-webkit-scrollbar-thumb,
+.panel--links::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 4px;
+}
+
+/* ────────────────────────────────────────────────────────────
+   19. REDUCED MOTION
+   ──────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

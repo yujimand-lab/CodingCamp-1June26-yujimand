@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To Do List Life Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Non-dismissible localStorage warning banner (hidden by default) -->
+  <div id="ls-warning-banner" class="ls-warning-banner" role="alert" aria-live="polite" hidden>
+    <span>⚠️ Local Storage is unavailable. Your data will not be saved between sessions.</span>
+  </div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <h1 class="site-title">Life Dashboard</h1>
+    <button
+      id="theme-toggle"
+      class="theme-toggle"
+      type="button"
+      aria-label="Toggle dark/light theme"
+    >
+      <span class="theme-toggle__icon" aria-hidden="true">🌙</span>
+      <span class="theme-toggle__label">Toggle Theme</span>
+    </button>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main class="dashboard-grid">
+
+    <!-- ── GREETING PANEL ── -->
+    <section id="greeting-panel" class="panel panel--greeting" aria-label="Greeting Panel">
+      <h2 class="panel__title">Welcome</h2>
+
+      <div class="greeting-name-row">
+        <label for="name-input" class="sr-only">Your name</label>
+        <input
+          id="name-input"
+          type="text"
+          class="input name-input"
+          placeholder="Enter your name"
+          maxlength="50"
+          autocomplete="off"
+          aria-label="Enter your name"
+        />
+        <button id="name-confirm-btn" type="button" class="btn btn--primary">
+          Confirm
+        </button>
+      </div>
+
+      <div class="greeting-display">
+        <p id="greeting-text" class="greeting-text" aria-live="polite"></p>
+        <p id="date-display" class="date-display" aria-live="polite"></p>
+        <p id="time-display" class="time-display" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ── FOCUS TIMER ── -->
+    <section id="focus-timer" class="panel panel--timer" aria-label="Focus Timer">
+      <h2 class="panel__title">Focus Timer</h2>
+
+      <div class="timer-display" role="timer" aria-live="off">
+        <span id="timer-display">25:00</span>
+      </div>
+
+      <div class="timer-controls">
+        <button id="timer-start-btn" type="button" class="btn btn--primary">
+          Start
+        </button>
+        <button id="timer-stop-btn" type="button" class="btn btn--secondary" disabled>
+          Stop
+        </button>
+        <button id="timer-reset-btn" type="button" class="btn btn--secondary">
+          Reset
+        </button>
+      </div>
+    </section>
+
+    <!-- ── TASK MANAGER ── -->
+    <section id="task-manager" class="panel panel--tasks" aria-label="Task Manager">
+      <h2 class="panel__title">Tasks</h2>
+
+      <!-- Add task -->
+      <div class="task-add-row">
+        <label for="task-input" class="sr-only">New task title</label>
+        <input
+          id="task-input"
+          type="text"
+          class="input task-input"
+          placeholder="Add a new task…"
+          maxlength="500"
+          autocomplete="off"
+          aria-label="New task title"
+        />
+        <button id="task-add-btn" type="button" class="btn btn--primary">
+          Add
+        </button>
+      </div>
+      <p id="task-input-error" class="inline-error" role="alert" aria-live="polite" hidden></p>
+
+      <!-- Sort controls -->
+      <div class="sort-controls" role="group" aria-label="Sort tasks">
+        <label for="task-sort" class="sort-label">Sort:</label>
+        <select id="task-sort" class="sort-select" aria-label="Sort tasks by">
+          <option value="az">A – Z</option>
+          <option value="za">Z – A</option>
+          <option value="pending">Pending first</option>
+          <option value="completed">Completed first</option>
+        </select>
+      </div>
+
+      <!-- Task list -->
+      <ul id="task-list" class="task-list" aria-label="Task list" aria-live="polite">
+        <!-- Tasks rendered here by Task_Manager -->
+      </ul>
+    </section>
+
+    <!-- ── QUICK LINKS MANAGER ── -->
+    <section id="quick-links-manager" class="panel panel--links" aria-label="Quick Links Manager">
+      <h2 class="panel__title">Quick Links</h2>
+
+      <!-- Add link -->
+      <div class="link-add-form">
+        <label for="link-label-input" class="sr-only">Link label</label>
+        <input
+          id="link-label-input"
+          type="text"
+          class="input link-label-input"
+          placeholder="Label (e.g. GitHub)"
+          maxlength="100"
+          autocomplete="off"
+          aria-label="Link label"
+        />
+
+        <label for="link-url-input" class="sr-only">Link URL</label>
+        <input
+          id="link-url-input"
+          type="url"
+          class="input link-url-input"
+          placeholder="https://example.com"
+          maxlength="2048"
+          autocomplete="off"
+          aria-label="Link URL"
+        />
+
+        <button id="link-add-btn" type="button" class="btn btn--primary">
+          Add Link
+        </button>
+      </div>
+      <p id="link-input-error" class="inline-error" role="alert" aria-live="polite" hidden></p>
+
+      <!-- Links list -->
+      <ul id="links-list" class="links-list" aria-label="Quick links list" aria-live="polite">
+        <!-- Links rendered here by Quick_Links_Manager -->
+      </ul>
+    </section>
+
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
